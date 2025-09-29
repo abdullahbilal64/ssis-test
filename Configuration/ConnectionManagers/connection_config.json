@@ -1,0 +1,273 @@
+{
+  "connection_managers": {
+    "northwind_source": {
+      "name": "NorthwindSource",
+      "description": "Connection to Northwind source database with failover support",
+      "type": "OLEDB",
+      "environments": {
+        "development": {
+          "primary_server": "DEV-SQL-01\\NORTHWIND",
+          "secondary_server": "DEV-SQL-02\\NORTHWIND",
+          "database": "Northwind",
+          "authentication": "SQL_SERVER",
+          "username": "${NORTHWIND_DEV_USER}",
+          "password": "${NORTHWIND_DEV_PASSWORD}",
+          "connection_timeout": 30,
+          "command_timeout": 300,
+          "connection_string_template": "Data Source={server};Initial Catalog={database};User ID={username};Password={password};Provider=SQLNCLI11;Connection Timeout={connection_timeout};Command Timeout={command_timeout};Failover Partner={secondary_server}"
+        },
+        "staging": {
+          "primary_server": "STG-SQL-01\\NORTHWIND",
+          "secondary_server": "STG-SQL-02\\NORTHWIND",
+          "database": "Northwind",
+          "authentication": "WINDOWS",
+          "connection_timeout": 60,
+          "command_timeout": 600,
+          "connection_string_template": "Data Source={server};Initial Catalog={database};Integrated Security=SSPI;Provider=SQLNCLI11;Connection Timeout={connection_timeout};Command Timeout={command_timeout};Failover Partner={secondary_server}"
+        },
+        "production": {
+          "primary_server": "PROD-SQL-01\\NORTHWIND",
+          "secondary_server": "PROD-SQL-02\\NORTHWIND",
+          "database": "Northwind",
+          "authentication": "WINDOWS",
+          "connection_timeout": 120,
+          "command_timeout": 1200,
+          "connection_string_template": "Data Source={server};Initial Catalog={database};Integrated Security=SSPI;Provider=SQLNCLI11;Connection Timeout={connection_timeout};Command Timeout={command_timeout};Failover Partner={secondary_server};MultipleActiveResultSets=True"
+        }
+      },
+      "retry_policy": {
+        "max_retries": 3,
+        "retry_delay_seconds": 30,
+        "exponential_backoff": true,
+        "retry_on_errors": [
+          "timeout",
+          "connection_failure",
+          "network_error"
+        ]
+      },
+      "monitoring": {
+        "enable_connection_pooling": true,
+        "max_pool_size": 100,
+        "min_pool_size": 5,
+        "connection_lifetime_minutes": 30,
+        "enable_performance_counters": true
+      }
+    },
+    "bronze_destination": {
+      "name": "BronzeDestination",
+      "description": "Connection to Bronze layer data warehouse",
+      "type": "OLEDB",
+      "environments": {
+        "development": {
+          "server": "DEV-DW-01\\BRONZE",
+          "database": "DataWarehouse_Bronze",
+          "authentication": "WINDOWS",
+          "connection_timeout": 60,
+          "command_timeout": 600,
+          "connection_string_template": "Data Source={server};Initial Catalog={database};Integrated Security=SSPI;Provider=SQLNCLI11;Connection Timeout={connection_timeout};Command Timeout={command_timeout}"
+        },
+        "staging": {
+          "server": "STG-DW-01\\BRONZE",
+          "database": "DataWarehouse_Bronze",
+          "authentication": "WINDOWS",
+          "connection_timeout": 120,
+          "command_timeout": 1200,
+          "connection_string_template": "Data Source={server};Initial Catalog={database};Integrated Security=SSPI;Provider=SQLNCLI11;Connection Timeout={connection_timeout};Command Timeout={command_timeout}"
+        },
+        "production": {
+          "server": "PROD-DW-01\\BRONZE",
+          "database": "DataWarehouse_Bronze",
+          "authentication": "WINDOWS",
+          "connection_timeout": 300,
+          "command_timeout": 3600,
+          "connection_string_template": "Data Source={server};Initial Catalog={database};Integrated Security=SSPI;Provider=SQLNCLI11;Connection Timeout={connection_timeout};Command Timeout={command_timeout};MultipleActiveResultSets=True"
+        }
+      },
+      "bulk_insert_options": {
+        "enable_bulk_insert": true,
+        "batch_size": 10000,
+        "max_insert_commit_size": 100000,
+        "check_constraints": false,
+        "fire_triggers": false,
+        "keep_identity": true,
+        "keep_nulls": true,
+        "table_lock": true
+      }
+    },
+    "silver_destination": {
+      "name": "SilverDestination",
+      "description": "Connection to Silver layer data warehouse",
+      "type": "OLEDB",
+      "environments": {
+        "development": {
+          "server": "DEV-DW-01\\SILVER",
+          "database": "DataWarehouse_Silver",
+          "authentication": "WINDOWS",
+          "connection_timeout": 60,
+          "command_timeout": 600,
+          "connection_string_template": "Data Source={server};Initial Catalog={database};Integrated Security=SSPI;Provider=SQLNCLI11;Connection Timeout={connection_timeout};Command Timeout={command_timeout}"
+        },
+        "staging": {
+          "server": "STG-DW-01\\SILVER",
+          "database": "DataWarehouse_Silver",
+          "authentication": "WINDOWS",
+          "connection_timeout": 120,
+          "command_timeout": 1200,
+          "connection_string_template": "Data Source={server};Initial Catalog={database};Integrated Security=SSPI;Provider=SQLNCLI11;Connection Timeout={connection_timeout};Command Timeout={command_timeout}"
+        },
+        "production": {
+          "server": "PROD-DW-01\\SILVER",
+          "database": "DataWarehouse_Silver",
+          "authentication": "WINDOWS",
+          "connection_timeout": 300,
+          "command_timeout": 3600,
+          "connection_string_template": "Data Source={server};Initial Catalog={database};Integrated Security=SSPI;Provider=SQLNCLI11;Connection Timeout={connection_timeout};Command Timeout={command_timeout};MultipleActiveResultSets=True"
+        }
+      },
+      "transaction_options": {
+        "enable_transactions": true,
+        "isolation_level": "READ_COMMITTED",
+        "transaction_timeout_minutes": 30,
+        "auto_commit": false
+      }
+    },
+    "gold_destination": {
+      "name": "GoldDestination",
+      "description": "Connection to Gold layer data warehouse for reporting",
+      "type": "OLEDB",
+      "environments": {
+        "development": {
+          "server": "DEV-DW-01\\GOLD",
+          "database": "DataWarehouse_Gold",
+          "authentication": "WINDOWS",
+          "connection_timeout": 60,
+          "command_timeout": 600,
+          "connection_string_template": "Data Source={server};Initial Catalog={database};Integrated Security=SSPI;Provider=SQLNCLI11;Connection Timeout={connection_timeout};Command Timeout={command_timeout}"
+        },
+        "staging": {
+          "server": "STG-DW-01\\GOLD",
+          "database": "DataWarehouse_Gold",
+          "authentication": "WINDOWS",
+          "connection_timeout": 120,
+          "command_timeout": 1200,
+          "connection_string_template": "Data Source={server};Initial Catalog={database};Integrated Security=SSPI;Provider=SQLNCLI11;Connection Timeout={connection_timeout};Command Timeout={command_timeout}"
+        },
+        "production": {
+          "server": "PROD-DW-01\\GOLD",
+          "database": "DataWarehouse_Gold",
+          "authentication": "WINDOWS",
+          "connection_timeout": 300,
+          "command_timeout": 3600,
+          "connection_string_template": "Data Source={server};Initial Catalog={database};Integrated Security=SSPI;Provider=SQLNCLI11;Connection Timeout={connection_timeout};Command Timeout={command_timeout};MultipleActiveResultSets=True;ApplicationIntent=ReadOnly"
+        }
+      },
+      "read_optimization": {
+        "enable_read_only": true,
+        "enable_snapshot_isolation": true,
+        "query_timeout_minutes": 60,
+        "max_degree_of_parallelism": 8
+      }
+    }
+  },
+  "global_settings": {
+    "default_environment": "development",
+    "encryption": {
+      "encrypt_connection_strings": true,
+      "use_certificate_validation": true,
+      "trust_server_certificate": false
+    },
+    "logging": {
+      "enable_connection_logging": true,
+      "log_level": "INFO",
+      "log_connection_events": [
+        "open",
+        "close",
+        "error",
+        "timeout"
+      ]
+    },
+    "performance": {
+      "enable_connection_pooling": true,
+      "connection_pool_timeout_minutes": 5,
+      "max_connections_per_pool": 100,
+      "enable_query_plan_caching": true
+    },
+    "security": {
+      "enable_ssl": true,
+      "minimum_tls_version": "1.2",
+      "enable_certificate_validation": true,
+      "allowed_cipher_suites": [
+        "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+        "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+      ]
+    }
+  },
+  "edge_case_handling": {
+    "connection_failures": {
+      "enable_automatic_failover": true,
+      "failover_timeout_seconds": 30,
+      "max_failover_attempts": 2,
+      "fallback_to_secondary": true
+    },
+    "timeout_handling": {
+      "enable_adaptive_timeouts": true,
+      "timeout_multiplier_on_retry": 1.5,
+      "max_timeout_seconds": 7200
+    },
+    "network_issues": {
+      "enable_network_resilience": true,
+      "tcp_keepalive_enabled": true,
+      "tcp_keepalive_time_seconds": 30,
+      "tcp_keepalive_interval_seconds": 1
+    },
+    "memory_pressure": {
+      "enable_memory_monitoring": true,
+      "memory_threshold_percent": 80,
+      "reduce_buffer_size_on_pressure": true,
+      "enable_streaming_mode": true
+    }
+  },
+  "monitoring_and_alerting": {
+    "performance_counters": {
+      "enable_custom_counters": true,
+      "counter_categories": [
+        "connection_pool_usage",
+        "query_execution_time",
+        "transaction_duration",
+        "error_rates"
+      ]
+    },
+    "health_checks": {
+      "enable_health_monitoring": true,
+      "health_check_interval_minutes": 5,
+      "alert_on_consecutive_failures": 3,
+      "health_check_timeout_seconds": 30
+    },
+    "alerting": {
+      "enable_email_alerts": true,
+      "alert_recipients": [
+        "etl-team@company.com",
+        "dba-team@company.com"
+      ],
+      "alert_thresholds": {
+        "connection_failure_rate_percent": 5,
+        "average_response_time_seconds": 10,
+        "concurrent_connections_threshold": 80
+      }
+    }
+  },
+  "disaster_recovery": {
+    "backup_connections": {
+      "enable_backup_connections": true,
+      "backup_connection_test_interval_minutes": 15,
+      "automatic_failback_enabled": true,
+      "failback_delay_minutes": 5
+    },
+    "data_consistency": {
+      "enable_consistency_checks": true,
+      "consistency_check_frequency": "daily",
+      "enable_checksum_validation": true,
+      "enable_row_count_validation": true
+    }
+  }
+}
